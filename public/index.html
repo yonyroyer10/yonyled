@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LED Control</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: white;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .container {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      max-width: 400px;
+      width: 100%;
+    }
+    h1 {
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      text-shadow: 0 0 10px #f39c12;
+    }
+    .led-indicator {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 20px auto;
+      border: 5px solid #555;
+      transition: background-color 0.5s ease;
+    }
+    .led-on {
+      background-color: #f1c40f;
+      box-shadow: 0 0 20px #f1c40f;
+    }
+    .led-off {
+      background-color: #7f8c8d;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-around;
+      margin: 30px 0;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    #onBtn {
+      background-color: #27ae60;
+      color: white;
+    }
+    #onBtn:hover {
+      background-color: #2ecc71;
+      transform: translateY(-2px);
+    }
+    #offBtn {
+      background-color: #e74c3c;
+      color: white;
+    }
+    #offBtn:hover {
+      background-color: #c0392b;
+      transform: translateY(-2px);
+    }
+    #status {
+      font-size: 1.5em;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LED Control</h1>
+    <div id="led" class="led-indicator led-off"></div>
+    <div class="buttons">
+      <button id="onBtn">Turn ON</button>
+      <button id="offBtn">Turn OFF</button>
+    </div>
+    <p id="status">Status: Unknown</p>
+  </div>
+
+  <script>
+    const onBtn = document.getElementById('onBtn');
+    const offBtn = document.getElementById('offBtn');
+    const status = document.getElementById('status');
+    const led = document.getElementById('led');
+
+    async function updateStatus() {
+      const res = await fetch('/led');
+      const data = await res.json();
+      const isOn = data.led;
+      status.textContent = `Status: ${isOn ? 'ON' : 'OFF'}`;
+      led.className = `led-indicator ${isOn ? 'led-on' : 'led-off'}`;
+    }
+
+    async function setLED(state) {
+      await fetch('/led', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state })
+      });
+      updateStatus();
+    }
+
+    onBtn.addEventListener('click', () => setLED(true));
+    offBtn.addEventListener('click', () => setLED(false));
+
+    updateStatus();
+  </script>
+</body>
+</html>
